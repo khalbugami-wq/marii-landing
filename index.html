@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marii — مرئي | All Your Investments, One View</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #F4F9F4;
+  --bg-secondary: #EAF2EA;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F0F7F0;
+  --accent-gold: #2E9E5A;
+  --accent-gold-light: #3DBB6E;
+  --accent-emerald: #16A34A;
+  --accent-blue: #3B82F6;
+  --accent-rose: #EF4444;
+  --text-primary: #1A2E1A;
+  --text-secondary: #4A6B4A;
+  --text-muted: #7A9A7A;
+  --border: rgba(46, 158, 90, 0.18);
+  --glow-gold: rgba(46, 158, 90, 0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+body.ar {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  direction: rtl;
+}
+
+/* --- NOISE OVERLAY --- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* --- AMBIENT GLOW --- */
+.ambient-glow {
+  position: fixed;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+.glow-1 { top: -200px; right: -100px; background: var(--accent-gold); }
+.glow-2 { bottom: 20%; left: -200px; background: var(--accent-emerald); opacity: 0.06; }
+
+/* --- LANGUAGE TOGGLE --- */
+.lang-toggle {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 100;
+  display: flex;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  padding: 4px;
+  backdrop-filter: blur(20px);
+}
+body.ar .lang-toggle { right: auto; left: 24px; }
+
+.lang-btn {
+  padding: 8px 18px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 40px;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+.lang-btn.active {
+  background: var(--accent-gold);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* --- NAVIGATION --- */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 60px;
+  position: relative;
+  z-index: 10;
+}
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent-gold);
+  letter-spacing: -0.5px;
+}
+body.ar .logo { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+
+.nav-links { display: flex; gap: 36px; align-items: center; }
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 400;
+  transition: color 0.3s;
+  letter-spacing: 0.3px;
+}
+.nav-links a:hover { color: var(--text-primary); }
+
+.nav-cta {
+  padding: 10px 28px;
+  background: transparent;
+  border: 1px solid var(--accent-gold);
+  color: var(--accent-gold) !important;
+  border-radius: 40px;
+  font-weight: 500 !important;
+  transition: all 0.3s ease !important;
+}
+.nav-cta:hover {
+  background: var(--accent-gold) !important;
+  color: #FFFFFF !important;
+}
+
+/* --- HERO --- */
+.hero {
+  text-align: center;
+  padding: 80px 60px 40px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  font-size: 13px;
+  color: var(--accent-gold);
+  background: var(--glow-gold);
+  margin-bottom: 36px;
+  animation: fadeUp 0.8s ease both;
+}
+.hero-badge .dot {
+  width: 6px; height: 6px;
+  background: var(--accent-emerald);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 6vw, 78px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin-bottom: 28px;
+  animation: fadeUp 0.8s ease 0.1s both;
+}
+body.ar .hero h1 {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.hero h1 .gold { color: var(--accent-gold); }
+.hero h1 .thin {
+  font-weight: 300;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+body.ar .hero h1 .thin { font-style: normal; }
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--text-secondary);
+  max-width: 560px;
+  margin: 0 auto 48px;
+  font-weight: 300;
+  line-height: 1.7;
+  animation: fadeUp 0.8s ease 0.2s both;
+}
+
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  animation: fadeUp 0.8s ease 0.3s both;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  padding: 16px 40px;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-light));
+  color: #FFFFFF;
+  border: none;
+  border-radius: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.35s ease;
+  font-family: inherit;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 30px rgba(46, 158, 90, 0.2);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(46, 158, 90, 0.3);
+}
+
+.btn-secondary {
+  padding: 16px 40px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.35s ease;
+  font-family: inherit;
+}
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-gold);
+}
+
+.hero-note {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 16px;
+  animation: fadeUp 0.8s ease 0.4s both;
+}
+
+/* --- DASHBOARD PREVIEW --- */
+.preview-section {
+  padding: 40px 60px 80px;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.dashboard-preview {
+  width: 100%;
+  max-width: 960px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 1s ease 0.5s both;
+  box-shadow: 0 20px 60px rgba(46, 158, 90, 0.08), 0 1px 3px rgba(0,0,0,0.04);
+}
+.dashboard-preview::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+  opacity: 0.5;
+}
+
+.dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 28px;
+}
+.dash-greeting { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+.dash-total-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+.dash-total {
+  font-family: 'Playfair Display', serif;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -1px;
+}
+body.ar .dash-total { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+.dash-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-emerald);
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.dash-period {
+  display: flex; gap: 8px;
+}
+.dash-period span {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.dash-period span.active {
+  background: rgba(46, 158, 90, 0.12);
+  color: var(--accent-gold);
+}
+
+/* Chart area */
+.dash-chart {
+  height: 180px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(46, 158, 90, 0.04) 0%, transparent 100%);
+}
+.chart-svg { width: 100%; height: 100%; }
+.chart-line {
+  fill: none;
+  stroke: var(--accent-gold);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart-area {
+  fill: url(#goldGradient);
+}
+
+/* Holdings grid */
+.holdings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.holding-card {
+  background: var(--bg-secondary);
+  border: 1px solid rgba(46, 158, 90, 0.08);
+  border-radius: 14px;
+  padding: 18px;
+  transition: all 0.3s ease;
+}
+.holding-card:hover {
+  border-color: var(--border);
+  transform: translateY(-2px);
+}
+.holding-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.holding-name { font-size: 13px; color: var(--text-secondary); margin-bottom: 2px; }
+.holding-value { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.holding-pct { font-size: 12px; font-weight: 500; }
+.pct-up { color: var(--accent-emerald); }
+.pct-down { color: var(--accent-rose); }
+
+/* --- FEATURES --- */
+.features-section {
+  padding: 100px 60px;
+  position: relative;
+  z-index: 2;
+}
+.section-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--accent-gold);
+  text-align: center;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 4vw, 48px);
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 64px;
+  letter-spacing: -1px;
+}
+body.ar .section-title { font-family: 'IBM Plex Sans Arabic', sans-serif; letter-spacing: 0; }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(46, 158, 90, 0.08);
+  border-radius: 20px;
+  padding: 36px 30px;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+}
+.feature-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.feature-card:hover {
+  border-color: var(--border);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(46, 158, 90, 0.1);
+}
+.feature-card:hover::after { opacity: 1; }
+
+.feature-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  background: var(--glow-gold);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 22px;
+}
+.feature-card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.feature-card p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* --- ASSET TYPES --- */
+.assets-section {
+  padding: 80px 60px 100px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+.assets-strip {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.asset-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  background: var(--bg-card);
+  border: 1px solid rgba(46, 158, 90, 0.08);
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: all 0.3s;
+}
+.asset-pill:hover {
+  border-color: var(--accent-gold);
+  transform: translateY(-2px);
+}
+.asset-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+
+/* --- WAITLIST / CTA --- */
+.cta-section {
+  padding: 80px 60px 120px;
+  position: relative;
+  z-index: 2;
+}
+.cta-box {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(46, 158, 90, 0.06) 100%);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 64px 48px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(46, 158, 90, 0.06);
+}
+.cta-box::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 20%; right: 20%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+}
+.cta-box h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 34px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  letter-spacing: -0.5px;
+}
+body.ar .cta-box h2 { font-family: 'IBM Plex Sans Arabic', sans-serif; letter-spacing: 0; }
+.cta-box p {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 36px;
+  font-weight: 300;
+}
+.email-row {
+  display: flex;
+  gap: 10px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+body.ar .email-row { flex-direction: row-reverse; }
+.email-input {
+  flex: 1;
+  padding: 14px 22px;
+  background: var(--bg-primary);
+  border: 1px solid rgba(46, 158, 90, 0.12);
+  border-radius: 50px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border 0.3s;
+}
+.email-input::placeholder { color: var(--text-muted); }
+.email-input:focus { border-color: var(--accent-gold); }
+
+.email-submit {
+  padding: 14px 32px;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-light));
+  border: none;
+  border-radius: 50px;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.3s;
+  white-space: nowrap;
+}
+.email-submit:hover {
+  box-shadow: 0 4px 30px rgba(46, 158, 90, 0.25);
+  transform: translateY(-1px);
+}
+
+.waitlist-count {
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.waitlist-count strong { color: var(--accent-gold); font-weight: 600; }
+
+/* --- FOOTER --- */
+footer {
+  padding: 40px 60px;
+  border-top: 1px solid rgba(46, 158, 90, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+footer span { color: var(--text-muted); font-size: 13px; }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.3s;
+}
+.footer-links a:hover { color: var(--text-secondary); }
+
+/* --- SAMA badge --- */
+.regulated-badge {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 80px;
+  opacity: 0.4;
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* --- ANIMATIONS --- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 768px) {
+  nav { padding: 20px 24px; }
+  .nav-links { display: none; }
+  .hero { padding: 60px 24px 30px; }
+  .hero-sub { font-size: 16px; }
+  .preview-section { padding: 20px 24px 60px; }
+  .dashboard-preview { padding: 20px; }
+  .dash-total { font-size: 28px; }
+  .holdings-grid { grid-template-columns: 1fr 1fr; }
+  .features-section { padding: 60px 24px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .assets-section { padding: 60px 24px; }
+  .cta-section { padding: 40px 24px 80px; }
+  .cta-box { padding: 40px 24px; }
+  .email-row { flex-direction: column; }
+  body.ar .email-row { flex-direction: column; }
+  footer { flex-direction: column; gap: 16px; text-align: center; padding: 30px 24px; }
+  .lang-toggle { top: 16px; right: 16px; }
+  body.ar .lang-toggle { right: auto; left: 16px; }
+}
+
+/* Scroll animations */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+<!-- Ambient glows -->
+<div class="ambient-glow glow-1"></div>
+<div class="ambient-glow glow-2"></div>
+
+<!-- Language Toggle -->
+<div class="lang-toggle">
+  <button class="lang-btn active" onclick="setLang('en')">EN</button>
+  <button class="lang-btn" onclick="setLang('ar')">عربي</button>
+</div>
+
+<!-- Nav -->
+<nav>
+  <div class="logo" data-en="Marii" data-ar="مرئي">Marii</div>
+  <div class="nav-links">
+    <a href="#features" data-en="Features" data-ar="المميزات">Features</a>
+    <a href="#assets" data-en="Assets" data-ar="الأصول">Assets</a>
+    <a href="#waitlist" class="nav-cta" data-en="Join Waitlist" data-ar="انضم للقائمة">Join Waitlist</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    <span data-en="Built for Saudi investors" data-ar="مصمّم للمستثمر السعودي">Built for Saudi investors</span>
+  </div>
+  <h1>
+    <span data-en="All your investments" data-ar="كل استثماراتك">All your investments</span><br>
+    <span class="gold" data-en="one clear view" data-ar="في مكان واحد">one clear view</span>
+  </h1>
+  <p class="hero-sub" data-en="Connect Tadawul, international brokers, real estate, funds, gold and crypto — see your complete net worth in real time." data-ar="اربط تداول، الوسطاء الدوليين، العقارات، الصناديق، الذهب والعملات الرقمية — شاهد صافي ثروتك بالكامل لحظة بلحظة.">
+    Connect Tadawul, international brokers, real estate, funds, gold and crypto — see your complete net worth in real time.
+  </p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})" data-en="Get Early Access" data-ar="احصل على وصول مبكر">Get Early Access</button>
+    <button class="btn-secondary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})" data-en="See How It Works" data-ar="شاهد كيف يعمل">See How It Works</button>
+  </div>
+  <p class="hero-note" data-en="Free during beta · No bank credentials required" data-ar="مجاني خلال الفترة التجريبية · لا يتطلب بيانات بنكية">Free during beta · No bank credentials required</p>
+</section>
+
+<!-- Dashboard Preview -->
+<section class="preview-section">
+  <div class="dashboard-preview">
+    <div class="dash-header">
+      <div>
+        <div class="dash-greeting" data-en="Good morning, Abdullah" data-ar="صباح الخير، عبدالله">Good morning, Abdullah</div>
+        <div class="dash-total-label" data-en="Total Portfolio Value" data-ar="إجمالي قيمة المحفظة">Total Portfolio Value</div>
+        <div class="dash-total" data-en="SAR 2,847,320" data-ar="٢٬٨٤٧٬٣٢٠ ر.س">SAR 2,847,320</div>
+        <div class="dash-change">↑ +12.4% <span style="color:var(--text-muted); margin-inline-start:6px;" data-en="this year" data-ar="هذا العام">this year</span></div>
+      </div>
+      <div class="dash-period">
+        <span data-en="1W" data-ar="أسبوع">1W</span>
+        <span data-en="1M" data-ar="شهر">1M</span>
+        <span class="active" data-en="YTD" data-ar="منذ بداية السنة">YTD</span>
+        <span data-en="ALL" data-ar="الكل">ALL</span>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="dash-chart">
+      <svg class="chart-svg" viewBox="0 0 900 170" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(46, 158, 90, 0.2)"/>
+            <stop offset="100%" stop-color="rgba(46, 158, 90, 0)"/>
+          </linearGradient>
+        </defs>
+        <path class="chart-area" d="M0,140 C50,135 100,120 150,110 C200,100 250,95 300,85 C350,75 400,80 450,70 C500,60 550,55 600,45 C650,35 700,40 750,30 C800,22 850,18 900,15 L900,170 L0,170 Z"/>
+        <path class="chart-line" d="M0,140 C50,135 100,120 150,110 C200,100 250,95 300,85 C350,75 400,80 450,70 C500,60 550,55 600,45 C650,35 700,40 750,30 C800,22 850,18 900,15"/>
+      </svg>
+    </div>
+
+    <!-- Holdings -->
+    <div class="holdings-grid">
+      <div class="holding-card">
+        <div class="holding-icon" style="background:rgba(22,163,74,0.1);color:var(--accent-emerald);">T</div>
+        <div class="holding-name" data-en="Tadawul Stocks" data-ar="أسهم تداول">Tadawul Stocks</div>
+        <div class="holding-value" data-en="SAR 1,245,000" data-ar="١٬٢٤٥٬٠٠٠ ر.س">SAR 1,245,000</div>
+        <div class="holding-pct pct-up">+8.2%</div>
+      </div>
+      <div class="holding-card">
+        <div class="holding-icon" style="background:rgba(59,130,246,0.1);color:var(--accent-blue);">F</div>
+        <div class="holding-name" data-en="Saudi Investment Funds" data-ar="صناديق استثمارية سعودية">Saudi Investment Funds</div>
+        <div class="holding-value" data-en="SAR 620,000" data-ar="٦٢٠٬٠٠٠ ر.س">SAR 620,000</div>
+        <div class="holding-pct pct-up">+5.1%</div>
+      </div>
+      <div class="holding-card">
+        <div class="holding-icon" style="background:rgba(46,158,90,0.1);color:var(--accent-gold);">R</div>
+        <div class="holding-name" data-en="Real Estate" data-ar="العقارات">Real Estate</div>
+        <div class="holding-value" data-en="SAR 750,000" data-ar="٧٥٠٬٠٠٠ ر.س">SAR 750,000</div>
+        <div class="holding-pct pct-up">+18.7%</div>
+      </div>
+      <div class="holding-card">
+        <div class="holding-icon" style="background:rgba(239,68,68,0.1);color:var(--accent-rose);">G</div>
+        <div class="holding-name" data-en="Gold & Crypto" data-ar="ذهب وعملات رقمية">Gold & Crypto</div>
+        <div class="holding-value" data-en="SAR 232,320" data-ar="٢٣٢٬٣٢٠ ر.س">SAR 232,320</div>
+        <div class="holding-pct pct-down">-2.3%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features-section reveal" id="features">
+  <div class="section-label" data-en="Why Marii" data-ar="لماذا مرئي">Why Marii</div>
+  <h2 class="section-title" data-en="Everything you need, nothing you don't" data-ar="كل ما تحتاجه، بلا تعقيد">Everything you need, nothing you don't</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3 data-en="Instant Import" data-ar="استيراد فوري">Instant Import</h3>
+      <p data-en="Upload CSV statements from any broker — Al Rajhi Capital, SNB Capital, Riyad Capital, Interactive Brokers, and more. We parse it automatically." data-ar="ارفع كشوفات CSV من أي وسيط — الراجحي المالية، SNB كابيتال، الرياض المالية، إنتراكتف بروكرز، وغيرهم. نحللها تلقائياً.">Upload CSV statements from any broker — Al Rajhi Capital, SNB Capital, Riyad Capital, Interactive Brokers, and more. We parse it automatically.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔄</div>
+      <h3 data-en="Live Prices" data-ar="أسعار لحظية">Live Prices</h3>
+      <p data-en="Real-time pricing for Tadawul, global markets, gold, and crypto. Your net worth updates as markets move — in SAR or any currency." data-ar="تسعير لحظي لتداول، الأسواق العالمية، الذهب والعملات الرقمية. صافي ثروتك يتحدث مع حركة الأسواق — بالريال أو أي عملة.">Real-time pricing for Tadawul, global markets, gold, and crypto. Your net worth updates as markets move — in SAR or any currency.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3 data-en="Smart Insights" data-ar="تحليلات ذكية">Smart Insights</h3>
+      <p data-en="See your asset allocation, sector exposure, geographic diversification, and performance attribution — across all your accounts at once." data-ar="شاهد توزيع أصولك، تعرضك القطاعي، التنويع الجغرافي، وتحليل الأداء — عبر كل حساباتك مرة واحدة.">See your asset allocation, sector exposure, geographic diversification, and performance attribution — across all your accounts at once.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏢</div>
+      <h3 data-en="Real Estate Tracking" data-ar="تتبع العقارات">Real Estate Tracking</h3>
+      <p data-en="Log properties with purchase price, current valuation, and rental income. Track your real estate alongside liquid investments." data-ar="سجّل عقاراتك بسعر الشراء، التقييم الحالي، ودخل الإيجار. تابع عقاراتك جنباً إلى جنب مع استثماراتك السائلة.">Log properties with purchase price, current valuation, and rental income. Track your real estate alongside liquid investments.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏦</div>
+      <h3 data-en="Saudi Funds Hub" data-ar="مركز الصناديق السعودية">Saudi Funds Hub</h3>
+      <p data-en="Track mutual funds and REITs domiciled in Saudi Arabia — from Riyad REIT to Al Rajhi funds. NAV updated daily with full performance history." data-ar="تابع صناديق الاستثمار المشتركة وصناديق الريت السعودية — من رياض ريت إلى صناديق الراجحي. صافي قيمة الأصول يتحدث يومياً مع تاريخ أداء كامل.">Track mutual funds and REITs domiciled in Saudi Arabia — from Riyad REIT to Al Rajhi funds. NAV updated daily with full performance history.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3 data-en="Your Data, Your Control" data-ar="بياناتك، تحت سيطرتك">Your Data, Your Control</h3>
+      <p data-en="We never ask for your brokerage passwords. Your data stays encrypted and private. Export everything anytime." data-ar="لا نطلب أبداً كلمات مرور حساباتك. بياناتك مشفرة وخاصة. صدّر كل شيء في أي وقت.">We never ask for your brokerage passwords. Your data stays encrypted and private. Export everything anytime.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Asset Types -->
+<section class="assets-section reveal" id="assets">
+  <div class="section-label" data-en="Supported Assets" data-ar="الأصول المدعومة">Supported Assets</div>
+  <h2 class="section-title" data-en="Track every asset class" data-ar="تابع كل فئة أصول">Track every asset class</h2>
+  <div class="assets-strip">
+    <div class="asset-pill"><span class="asset-dot" style="background:var(--accent-emerald)"></span><span data-en="Saudi Stocks (Tadawul)" data-ar="أسهم سعودية (تداول)">Saudi Stocks (Tadawul)</span></div>
+    <div class="asset-pill"><span class="asset-dot" style="background:var(--accent-blue)"></span><span data-en="International Stocks & ETFs" data-ar="أسهم دولية و ETFs">International Stocks & ETFs</span></div>
+    <div class="asset-pill"><span class="asset-dot" style="background:var(--accent-gold)"></span><span data-en="Saudi Investment Funds" data-ar="صناديق استثمارية سعودية">Saudi Investment Funds</span></div>
+    <div class="asset-pill"><span class="asset-dot" style="background:var(--accent-rose)"></span><span data-en="REITs & Real Estate" data-ar="صناديق ريت وعقارات">REITs & Real Estate</span></div>
+    <div class="asset-pill"><span class="asset-dot" style="background:#FBBF24"></span><span data-en="Gold & Precious Metals" data-ar="ذهب ومعادن ثمينة">Gold & Precious Metals</span></div>
+    <div class="asset-pill"><span class="asset-dot" style="background:#A78BFA"></span><span data-en="Crypto & Digital Assets" data-ar="عملات رقمية">Crypto & Digital Assets</span></div>
+  </div>
+  <div class="regulated-badge">
+    <span data-en="Designed to comply with SAMA & CMA guidelines" data-ar="مصمم للامتثال لإرشادات ساما وهيئة السوق المالية">Designed to comply with SAMA & CMA guidelines</span>
+  </div>
+</section>
+
+<!-- Waitlist CTA -->
+<section class="cta-section reveal" id="waitlist">
+  <div class="cta-box">
+    <h2 data-en="Be first in line" data-ar="كن الأول في القائمة">Be first in line</h2>
+    <p data-en="Join the waitlist and get early access when we launch. No spam, just updates." data-ar="انضم لقائمة الانتظار واحصل على وصول مبكر عند الإطلاق. بدون إزعاج، فقط تحديثات.">Join the waitlist and get early access when we launch. No spam, just updates.</p>
+    <div class="email-row">
+      <input type="email" class="email-input" placeholder="you@email.com" id="emailInput">
+      <button class="email-submit" data-en="Join Waitlist" data-ar="انضم الآن" onclick="handleWaitlist()">Join Waitlist</button>
+    </div>
+    <div class="waitlist-count" id="waitlistMsg" data-en="<strong>1,240+</strong> investors already signed up" data-ar="<strong>+١٬٢٤٠</strong> مستثمر سجّلوا بالفعل"><strong>1,240+</strong> investors already signed up</div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <span data-en="© 2026 Marii · Built in Saudi Arabia 🇸🇦" data-ar="© ٢٠٢٦ مرئي · صُنع في السعودية 🇸🇦">© 2026 Marii · Built in Saudi Arabia 🇸🇦</span>
+  <div class="footer-links">
+    <a href="#" data-en="Privacy" data-ar="الخصوصية">Privacy</a>
+    <a href="#" data-en="Terms" data-ar="الشروط">Terms</a>
+    <a href="#" data-en="Contact" data-ar="تواصل معنا">Contact</a>
+  </div>
+</footer>
+
+<script>
+// Language switching
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.body.classList.toggle('ar', lang === 'ar');
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+  // Toggle active button
+  document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+
+  // Update all translatable elements
+  document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+    const text = el.getAttribute('data-' + lang);
+    if (el.id === 'waitlistMsg') {
+      el.innerHTML = text;
+    } else if (el.tagName === 'INPUT') {
+      // skip inputs
+    } else {
+      el.innerHTML = text;
+    }
+  });
+}
+
+// Waitlist handler
+function handleWaitlist() {
+  const email = document.getElementById('emailInput').value;
+  const msg = document.getElementById('waitlistMsg');
+  if (email && email.includes('@')) {
+    if (currentLang === 'ar') {
+      msg.innerHTML = '✓ تم تسجيلك! سنتواصل معك قريباً.';
+    } else {
+      msg.innerHTML = '✓ You\'re on the list! We\'ll be in touch soon.';
+    }
+    msg.style.color = 'var(--accent-emerald)';
+    document.getElementById('emailInput').value = '';
+  } else {
+    document.getElementById('emailInput').style.borderColor = 'var(--accent-rose)';
+    setTimeout(() => {
+      document.getElementById('emailInput').style.borderColor = 'rgba(46, 158, 90, 0.12)';
+    }, 1500);
+  }
+}
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
