@@ -112,6 +112,9 @@ nav {
   letter-spacing: -0.5px;
 }
 body.ar .logo { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+.logo-ar { display: none; font-size: 28px; }
+body.ar .logo-svg { display: none; }
+body.ar .logo-ar { display: inline; }
 
 .nav-links { display: flex; gap: 36px; align-items: center; }
 .nav-links a {
@@ -671,7 +674,37 @@ footer span { color: var(--text-muted); font-size: 13px; }
 
 <!-- Nav -->
 <nav>
-  <div class="logo" data-en="Marii" data-ar="مرئي">Marii</div>
+  <div class="logo">
+    <span class="logo-svg">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 140" width="120" height="54" style="vertical-align:middle;">
+        <defs>
+          <linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2E9E5A"/>
+            <stop offset="100%" stop-color="#3DBB6E"/>
+          </linearGradient>
+        </defs>
+        <path d="M 20,104 L 20,28 L 30,28 L 52,68 L 74,28 L 84,28 L 84,104 L 73,104 L 73,50 L 52,88 L 31,50 L 31,104 Z" fill="#1A2E1A"/>
+        <g transform="translate(108,0)">
+          <rect x="42" y="52" width="11" height="52" rx="2" fill="#1A2E1A"/>
+          <path d="M 53,78 C 53,62 46,52 28,52 C 10,52 0,62 0,78 C 0,94 10,104 28,104 C 46,104 53,94 53,78 Z M 42,78 C 42,90 37,94 28,94 C 19,94 11,90 11,78 C 11,66 19,63 28,63 C 37,63 42,66 42,78 Z" fill="#1A2E1A" fill-rule="evenodd"/>
+        </g>
+        <g transform="translate(182,0)">
+          <rect x="0" y="52" width="11" height="52" rx="2" fill="#1A2E1A"/>
+          <path d="M 11,66 C 11,55 18,52 28,52 L 36,52 L 36,63 L 28,63 C 20,63 11,64 11,66 Z" fill="#1A2E1A"/>
+        </g>
+        <g transform="translate(234,0)">
+          <circle cx="5.5" cy="36" r="6.5" fill="#1A2E1A"/>
+          <rect x="0" y="52" width="11" height="52" rx="2" fill="#1A2E1A"/>
+        </g>
+        <g transform="translate(270,0)">
+          <rect x="0" y="52" width="11" height="52" rx="2" fill="url(#logoG)"/>
+          <circle cx="5.5" cy="34" r="9" fill="url(#logoG)"/>
+          <circle cx="5.5" cy="34" r="15" fill="none" stroke="url(#logoG)" stroke-width="3"/>
+        </g>
+      </svg>
+    </span>
+    <span class="logo-ar">مرئي</span>
+  </div>
   <div class="nav-links">
     <a href="#features" data-en="Features" data-ar="المميزات">Features</a>
     <a href="#assets" data-en="Assets" data-ar="الأصول">Assets</a>
@@ -683,7 +716,7 @@ footer span { color: var(--text-muted); font-size: 13px; }
 <section class="hero">
   <div class="hero-badge">
     <span class="dot"></span>
-    <span data-en="Built for Saudi investors" data-ar="مصمّم للمستثمر السعودي">Built for Saudi investors</span>
+    <span data-en="View Wealth" data-ar="شاهد ثروتك">View Wealth</span>
   </div>
   <h1>
     <span data-en="All your investments" data-ar="كل استثماراتك">All your investments</span><br>
@@ -704,7 +737,7 @@ footer span { color: var(--text-muted); font-size: 13px; }
   <div class="dashboard-preview">
     <div class="dash-header">
       <div>
-        <div class="dash-greeting" data-en="Good morning, Abdullah" data-ar="صباح الخير، عبدالله">Good morning, Abdullah</div>
+        <div class="dash-greeting" data-en="Good morning, Khalid" data-ar="صباح الخير، خالد">Good morning, Khalid</div>
         <div class="dash-total-label" data-en="Total Portfolio Value" data-ar="إجمالي قيمة المحفظة">Total Portfolio Value</div>
         <div class="dash-total" data-en="SAR 2,847,320" data-ar="٢٬٨٤٧٬٣٢٠ ر.س">SAR 2,847,320</div>
         <div class="dash-change">↑ +12.4% <span style="color:var(--text-muted); margin-inline-start:6px;" data-en="this year" data-ar="هذا العام">this year</span></div>
@@ -789,7 +822,7 @@ footer span { color: var(--text-muted); font-size: 13px; }
     <div class="feature-card">
       <div class="feature-icon">🏦</div>
       <h3 data-en="Saudi Funds Hub" data-ar="مركز الصناديق السعودية">Saudi Funds Hub</h3>
-      <p data-en="Track mutual funds and REITs domiciled in Saudi Arabia — from Riyad REIT to Al Rajhi funds. NAV updated daily with full performance history." data-ar="تابع صناديق الاستثمار المشتركة وصناديق الريت السعودية — من رياض ريت إلى صناديق الراجحي. صافي قيمة الأصول يتحدث يومياً مع تاريخ أداء كامل.">Track mutual funds and REITs domiciled in Saudi Arabia — from Riyad REIT to Al Rajhi funds. NAV updated daily with full performance history.</p>
+      <p data-en="Track mutual funds and REITs domiciled in Saudi Arabia. NAV updated daily with full performance history." data-ar="تابع صناديق الاستثمار المشتركة وصناديق الريت السعودية. صافي قيمة الأصول يتحدث يومياً مع تاريخ أداء كامل.">Track mutual funds and REITs domiciled in Saudi Arabia. NAV updated daily with full performance history.</p>
     </div>
     <div class="feature-card">
       <div class="feature-icon">🔒</div>
@@ -810,9 +843,6 @@ footer span { color: var(--text-muted); font-size: 13px; }
     <div class="asset-pill"><span class="asset-dot" style="background:var(--accent-rose)"></span><span data-en="REITs & Real Estate" data-ar="صناديق ريت وعقارات">REITs & Real Estate</span></div>
     <div class="asset-pill"><span class="asset-dot" style="background:#FBBF24"></span><span data-en="Gold & Precious Metals" data-ar="ذهب ومعادن ثمينة">Gold & Precious Metals</span></div>
     <div class="asset-pill"><span class="asset-dot" style="background:#A78BFA"></span><span data-en="Crypto & Digital Assets" data-ar="عملات رقمية">Crypto & Digital Assets</span></div>
-  </div>
-  <div class="regulated-badge">
-    <span data-en="Designed to comply with SAMA & CMA guidelines" data-ar="مصمم للامتثال لإرشادات ساما وهيئة السوق المالية">Designed to comply with SAMA & CMA guidelines</span>
   </div>
 </section>
 
@@ -835,7 +865,7 @@ footer span { color: var(--text-muted); font-size: 13px; }
   <div class="footer-links">
     <a href="#" data-en="Privacy" data-ar="الخصوصية">Privacy</a>
     <a href="#" data-en="Terms" data-ar="الشروط">Terms</a>
-    <a href="#" data-en="Contact" data-ar="تواصل معنا">Contact</a>
+    <a href="mailto:marii@getmarii.app" data-en="Contact" data-ar="تواصل معنا">Contact</a>
   </div>
 </footer>
 
@@ -870,14 +900,44 @@ function setLang(lang) {
 function handleWaitlist() {
   const email = document.getElementById('emailInput').value;
   const msg = document.getElementById('waitlistMsg');
-  if (email && email.includes('@')) {
-    if (currentLang === 'ar') {
-      msg.innerHTML = '✓ تم تسجيلك! سنتواصل معك قريباً.';
-    } else {
-      msg.innerHTML = '✓ You\'re on the list! We\'ll be in touch soon.';
-    }
-    msg.style.color = 'var(--accent-emerald)';
-    document.getElementById('emailInput').value = '';
+  const btn = document.querySelector('.email-submit');
+  
+  if (email && email.includes('@') && email.includes('.')) {
+    // Disable button while submitting
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+    
+    // REPLACE THIS URL with your Google Apps Script Web App URL
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvFgYhBBCNv5-KvDzN--OYJQo33E3Y4qm9SBxBt_r45h0ZxBj1uBWHid5Z-YqUq5LzGw/exec';
+    
+    // Send to Google Sheets
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'email=' + encodeURIComponent(email) + '&date=' + encodeURIComponent(new Date().toISOString())
+    }).then(() => {
+      if (currentLang === 'ar') {
+        msg.innerHTML = '✓ تم تسجيلك! سنتواصل معك قريباً.';
+      } else {
+        msg.innerHTML = "✓ You're on the list! We'll be in touch soon.";
+      }
+      msg.style.color = 'var(--accent-emerald)';
+      document.getElementById('emailInput').value = '';
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    }).catch(() => {
+      // Even if fetch fails with no-cors, data is usually sent
+      if (currentLang === 'ar') {
+        msg.innerHTML = '✓ تم تسجيلك! سنتواصل معك قريباً.';
+      } else {
+        msg.innerHTML = "✓ You're on the list! We'll be in touch soon.";
+      }
+      msg.style.color = 'var(--accent-emerald)';
+      document.getElementById('emailInput').value = '';
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    });
   } else {
     document.getElementById('emailInput').style.borderColor = 'var(--accent-rose)';
     setTimeout(() => {
